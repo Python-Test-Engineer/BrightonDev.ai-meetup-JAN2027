@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f0eee6">
+<title>Slide title — Starter</title>
+<!--
+SCOPE: Use this timed-slide starter only for existing SECOND BRAIN plugin decks when their `AGENTS.md` requires it. All new educational slides use the shared UDEMY tabbed-slide contract.
+
+MODE `landing` STARTER
+======================
+Copy to index-NN.html. Use this as the default layout and style, then replace
+the sample scene copy and diagrams with what the storyboard teaches.
+
+Default composition:
+- compact branded transport bar at the top;
+- short headline and optional desktop lede;
+- optional topic rail only when sequence helps the learner;
+- one active, outlined panel with a heading row;
+- a larger visual board beside a plain-language explanation card;
+- the caption under the animation slot, spanning the full width.
+
+See the 01 SETUP overview in UDEMY/01-setup-overview/index.html for a
+finished example of this layout and style. Reuse the visual system, not its
+product-specific tab labels or copy.
+
+Before shipping:
+- set the slide number/count and chapter label;
+- add prev/next links when the deck has more than one slide;
+- point Movie to index.html beside the slide (or ../index.html from a subfolder);
+- add this slide to the player's CHAPTERS list in index.html;
+- keep Start, Pause and Stop and their message handlers;
+- guard every asynchronous beat with runId and route every wait through pace();
+- keep notifyDone() and the player's transport messages in sync.
+
+An info reading page uses starter-info.html instead. Never mix the shells.
+-->
+<style>
+:root {
+	--paper: #f0eee6;
+	--surface: #fbfaf7;
+	--raised: #fffdfa;
+	--ink: #1f1e1d;
+	--muted: #55524c;
+	--terra: #d97757;
+	--terra-dark: #a94e30;
+	--sky: #e8f4ff;
+	--peach: #fde9d8;
+	--mint: #dff7f2;
+	--melon: #ffe3e0;
+	--sun: #ffd75e;
+	--grid: rgba(31, 30, 29, .055);
+	--sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+	--mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+	--shadow: 3px 3px 0 var(--ink);
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body {
+	background-color: var(--paper);
+	background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+	background-size: 38px 38px;
+	color: var(--ink);
+	font: 18px/1.42 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	overflow: hidden;
+}
+button, a { font: inherit; }
+
+/* The bar is short and consistent across standalone slides and the movie. */
+.deck { position: relative; z-index: 1; display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
+.deck-nav { order: -1; z-index: 3; display: flex; flex: none; align-items: center; gap: 9px; min-height: 52px; padding: 7px clamp(10px, 2vw, 28px); border-bottom: 2px solid var(--ink); background: color-mix(in srgb, var(--surface) 96%, transparent); }
+.deck-brand { display: flex; align-items: center; gap: 8px; margin-right: 4px; font-size: .75rem; font-weight: 850; letter-spacing: .08em; white-space: nowrap; }
+.brand-mark { display: grid; flex: none; width: 28px; height: 28px; place-items: center; border: 2px solid var(--ink); border-radius: 8px; background: var(--sun); box-shadow: 2px 2px 0 var(--ink); font-size: .8rem; }
+.deck-count, .deck-link, .deck-menu summary { color: var(--muted); font: 750 .65rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.deck-count { white-space: nowrap; }
+.deck-spacer { flex: 1; }
+.deck-link, .deck-menu summary { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 11px; border: 2px solid var(--ink); border-radius: 999px; background: var(--raised); box-shadow: var(--shadow); color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.deck-link:hover, .deck-menu summary:hover { transform: translate(-1px, -1px); }
+.deck-link:focus-visible, .deck-menu summary:focus-visible { outline: 3px solid #1d4e89; outline-offset: 3px; }
+.deck-link:disabled { cursor: default; opacity: .5; }
+.deck-menu { position: relative; }
+.deck-menu summary { list-style: none; }
+.deck-menu summary::-webkit-details-marker { display: none; }
+.menu-list { display: none; }
+.deck-menu[open] .menu-list { position: absolute; top: calc(100% + 8px); right: 0; z-index: 4; display: block; min-width: 210px; padding: 8px; border: 2px solid var(--ink); border-radius: 12px; background: var(--raised); box-shadow: var(--shadow); }
+.menu-item { display: block; padding: 9px 10px; border-radius: 7px; color: var(--ink); font-size: .86rem; text-decoration: none; }
+.menu-item[aria-current="page"] { background: var(--sun); font-weight: 800; }
+
+/* Headline and stage form one centered column beneath the transport bar. */
+.slide { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 0; padding: clamp(10px, 1.8vh, 22px) clamp(14px, 2.6vw, 38px); overflow: hidden; }
+.slide-inner { display: flex; flex-direction: column; gap: clamp(7px, 1vh, 12px); width: 100%; max-width: 1180px; margin: 0 auto; transform-origin: center center; }
+.slide h1 { margin: 0; font-size: clamp(1.75rem, 3.5vw, 2.75rem); line-height: 1.02; letter-spacing: -.035em; }
+.lede { margin: 0; color: var(--muted); font-size: clamp(.95rem, 1.3vw, 1.08rem); }
+.topic-rail { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px; border: 2px solid var(--ink); border-radius: 12px; background: var(--raised); box-shadow: var(--shadow); }
+.topic-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid #aaa59b; border-radius: 999px; color: var(--muted); font-size: .72rem; line-height: 1.15; white-space: nowrap; transition: background 250ms ease, color 250ms ease, transform 250ms ease; }
+.topic-chip.is-current { border: 2px solid var(--ink); background: var(--sun); color: var(--ink); font-weight: 800; transform: translateY(-1px); box-shadow: 2px 2px 0 var(--ink); }
+
+/* Only the active panel contributes height to the scene slot. */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); min-height: clamp(300px, 42vh, 430px); }
+.panel { display: none; grid-area: 1 / 1; flex-direction: column; justify-content: center; gap: 12px; min-width: 0; padding: clamp(15px, 2vw, 23px); border: 2px solid var(--ink); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.panel.is-active { display: flex; animation: panel-in 420ms cubic-bezier(.2, 1, .3, 1) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: none; } }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.panel-heading { min-width: 0; }
+.panel-tag { margin: 0 0 4px; color: var(--terra-dark); font: 800 .64rem var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+.panel h2 { margin: 0; font-size: clamp(1.15rem, 2.15vw, 1.55rem); line-height: 1.12; letter-spacing: -.02em; }
+.panel-intro { max-width: 32rem; margin: 4px 0 0; color: var(--muted); font-size: .86rem; }
+.panel-status { flex: none; padding: 5px 10px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--mint); font-size: .7rem; font-weight: 800; white-space: nowrap; }
+.panel-content { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); align-items: center; gap: clamp(12px, 2vw, 24px); min-height: 180px; }
+.visual-board, .explain-card { border: 1.5px solid var(--ink); border-radius: 13px; box-shadow: 2px 2px 0 var(--ink); }
+.visual-board { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 165px; padding: clamp(12px, 1.6vw, 18px); background: var(--raised); }
+.board-label { margin: 0; color: var(--muted); font: 750 .63rem var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+.explain-card { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 120px; padding: 15px; background: var(--sky); }
+.explain-card p { margin: 0; font-size: .88rem; }
+.explain-card strong { color: #1d4e89; }
+.reveal { opacity: 0; transform: translateY(10px) scale(.98); transition: opacity 280ms ease, transform 380ms cubic-bezier(.2, 1, .3, 1); }
+.reveal.is-on { opacity: 1; transform: none; }
+
+/* Generic visual examples; replace them with elements from the storyboard. */
+.example-row { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 11px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--peach); font-size: .82rem; }
+.example-row:nth-of-type(2) { background: var(--mint); }
+.example-row:nth-of-type(3) { background: var(--sky); }
+.example-mark { display: grid; flex: none; width: 24px; height: 24px; place-items: center; border-radius: 7px; background: var(--raised); font-weight: 900; }
+.example-arrow { color: var(--terra-dark); font-size: 1.3rem; font-weight: 900; text-align: center; }
+.result-card { align-self: center; width: min(100%, 340px); padding: 16px; border: 2px solid var(--ink); border-radius: 12px; background: linear-gradient(145deg, var(--sun), var(--peach)); box-shadow: 3px 3px 0 var(--ink); text-align: center; }
+.result-card strong { display: block; font-size: 1.05rem; }
+.result-card span { display: block; margin-top: 5px; color: var(--muted); font-size: .78rem; }
+
+.caption { width: 100%; max-width: none; min-height: 2.4em; margin: 0; padding-left: 14px; border-left: 4px solid var(--terra); font-size: clamp(1rem, 1.5vw, 1.3rem); font-weight: 600; line-height: 1.3; overflow-wrap: normal; word-break: normal; hyphens: none; text-wrap: pretty; }
+.caption.is-new { animation: caption-in 320ms ease both; }
+.caption.is-final { color: var(--terra-dark); }
+@keyframes caption-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 900px) {
+	.deck-nav { gap: 4px; min-height: 48px; padding: 6px 5px; }
+	.deck-brand { gap: 5px; font-size: .65rem; }
+	.brand-label, .deck-count { display: none; }
+	.brand-mark { width: 25px; height: 25px; }
+	.deck-link, .deck-menu summary { min-height: 31px; padding: 5px 7px; font-size: .58rem; }
+	.slide { align-items: flex-start; padding: 5px 10px 7px; }
+	.slide-inner { gap: 7px; transform-origin: top center; }
+	.slide h1 { font-size: clamp(1.25rem, 5.8vw, 1.7rem); }
+	.lede { display: none; }
+	.topic-rail { gap: 4px; padding: 5px; }
+	.topic-chip { gap: 3px; padding: 4px 6px; font-size: .61rem; }
+	.panel { gap: 8px; padding: 11px; }
+	.panel-head { gap: 8px; }
+	.panel h2 { font-size: 1rem; }
+	.panel-tag { font-size: .57rem; }
+	.panel-intro { font-size: .72rem; }
+	.panel-status { padding: 4px 7px; font-size: .6rem; }
+	.panel-content { grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 0; }
+	.visual-board { gap: 6px; min-height: 124px; padding: 8px; }
+	.explain-card { min-height: 0; gap: 5px; padding: 9px 11px; }
+	.explain-card p { font-size: .74rem; }
+	.example-row { min-height: 30px; padding: 5px 8px; font-size: .69rem; }
+	.example-mark { width: 19px; height: 19px; }
+	.caption { font-size: .9rem; }
+}
+
+@media (prefers-color-scheme: dark) {
+	:root { --paper: #1b1a18; --surface: #201f1c; --raised: #262420; --ink: #f2ece1; --muted: #c3bcae; --terra-dark: #f0a080; --sky: #24333d; --peach: #392c24; --mint: #1c403a; --melon: #3b2926; --sun: #705d20; --grid: rgba(242, 236, 225, .05); }
+}
+
+/* In the movie, its own top bar is the only transport bar. */
+body.is-embedded .deck-nav { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+@media print {
+	html, body { height: auto; }
+	body { overflow: visible; background: #fff; }
+	.deck { height: auto; overflow: visible; }
+	.deck-nav { display: none; }
+	.slide { height: auto; overflow: visible; }
+	.panel { display: flex !important; margin: 12px 0; opacity: 1; transform: none; }
+	.reveal { opacity: 1; transform: none; }
+	.slide-inner { transform: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+	<nav class="deck-nav" id="deck-nav" aria-label="Slide controls">
+		<span class="deck-brand"><span class="brand-mark" aria-hidden="true">SB</span><span class="brand-label">SECOND BRAIN</span></span>
+		<span class="deck-count" id="deck-count">Slide 01 / 01</span>
+		<button class="deck-link" type="button" id="start">Start</button>
+		<button class="deck-link" type="button" id="pause" aria-pressed="false">Pause</button>
+		<button class="deck-link" type="button" id="stop">Stop</button>
+		<span class="deck-spacer"></span>
+		<details class="deck-menu"><summary>Chapters</summary><div class="menu-list"><a class="menu-item" href="index-01.html" aria-current="page">01 · Chapter title</a></div></details>
+		<a class="deck-link" id="deck-movie" href="index.html" target="_top">Movie</a>
+	</nav>
+	<main class="slide" id="slide">
+		<div class="slide-inner" id="slide-inner">
+			<h1 id="slide-title">A clear title for one idea</h1>
+			<p class="lede" id="slide-lede">One supporting sentence, hidden on phones to preserve space.</p>
+			<nav class="topic-rail" id="topic-rail" aria-label="Steps in this explanation">
+				<span class="topic-chip is-current" data-topic="gather">01 · Gather</span>
+				<span class="topic-chip" data-topic="change">02 · Change</span>
+			</nav>
+			<div class="stage" id="stage" data-phase="gather">
+				<section class="panel is-active" id="panel-gather" data-phase="gather" aria-label="First scene">
+					<div class="panel-head"><div class="panel-heading"><p class="panel-tag">01 · GATHER</p><h2>Show what goes in</h2><p class="panel-intro">Name the parts of the example in familiar language.</p></div><span class="panel-status">Starting point</span></div>
+					<div class="panel-content">
+						<div class="visual-board">
+							<p class="board-label reveal">Three simple pieces</p>
+							<div class="example-row reveal"><span class="example-mark">A</span><strong>First piece</strong><span>one detail</span></div>
+							<div class="example-row reveal"><span class="example-mark">B</span><strong>Second piece</strong><span>another detail</span></div>
+							<div class="example-row reveal"><span class="example-mark">C</span><strong>Third piece</strong><span>the connection</span></div>
+						</div>
+						<div class="explain-card reveal"><p><strong>Explain the starting point.</strong></p><p>What does the learner have before the change begins?</p></div>
+					</div>
+				</section>
+				<section class="panel" id="panel-change" data-phase="change" aria-label="Second scene">
+					<div class="panel-head"><div class="panel-heading"><p class="panel-tag">02 · CHANGE</p><h2>Show what the pieces become</h2><p class="panel-intro">Make the cause and effect visible.</p></div><span class="panel-status">Result</span></div>
+					<div class="panel-content">
+						<div class="visual-board">
+							<p class="board-label reveal">The pieces come together</p>
+							<div class="example-arrow reveal" aria-hidden="true">↓</div>
+							<div class="result-card reveal"><strong>One useful result</strong><span>Keep the example concrete and readable.</span></div>
+						</div>
+						<div class="explain-card reveal"><p><strong>Say what changed.</strong></p><p>Leave this explanation visible after the animation so the learner can read the takeaway.</p></div>
+					</div>
+				</section>
+			</div>
+			<p class="caption" id="caption" role="status" aria-live="polite">The opening state appears before the change.</p>
+		</div>
+	</main>
+</div>
+<script>
+(function () {
+	'use strict';
+
+	var CAPTIONS = [
+		'The opening state appears before the change.',
+		'Show the example pieces one at a time.',
+		'The pieces combine into one useful result.',
+		'The learner can now explain what changed.'
+	];
+	var SLIDE_NUMBER = 1;
+	var SLOW = 2;
+	var slide = document.getElementById('slide');
+	var slideInner = document.getElementById('slide-inner');
+	var stage = document.getElementById('stage');
+	var caption = document.getElementById('caption');
+	var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+	var topicChips = Array.prototype.slice.call(document.querySelectorAll('.topic-chip'));
+	var startButton = document.getElementById('start');
+	var pauseButton = document.getElementById('pause');
+	var stopButton = document.getElementById('stop');
+	var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var embedded = window.parent !== window;
+	var runId = 0;
+	var paused = false;
+	var stopped = false;
+	var fitWidth = 0;
+	var fitHeight = 0;
+
+	if (embedded) { document.body.classList.add('is-embedded'); }
+
+	function sleep(ms) {
+		return new Promise(function (resolve) {
+			if (ms <= 0) { resolve(); return; }
+			var remaining = ms;
+			var last = Date.now();
+			var timer = window.setInterval(function () {
+				var now = Date.now();
+				if (!paused) { remaining -= now - last; }
+				last = now;
+				if (remaining <= 0) { window.clearInterval(timer); resolve(); }
+			}, 16);
+		});
+	}
+
+	function pace(ms) { return reduceMotion ? 0 : ms * SLOW; }
+
+	function setPaused(next) {
+		paused = next;
+		pauseButton.textContent = paused ? 'Resume' : 'Pause';
+		pauseButton.setAttribute('aria-pressed', paused ? 'true' : 'false');
+		if (typeof document.getAnimations !== 'function') { return; }
+		document.getAnimations().forEach(function (animation) {
+			if (paused && animation.playState === 'running') { animation.pause(); }
+			if (!paused && animation.playState === 'paused') { animation.play(); }
+		});
+	}
+
+	function setCaption(text) {
+		caption.textContent = text;
+		caption.classList.remove('is-new');
+		void caption.offsetWidth;
+		caption.classList.add('is-new');
+	}
+
+	function activatePanel(nextPanel) {
+		var phase = nextPanel.getAttribute('data-phase');
+		stage.setAttribute('data-phase', phase);
+		nextPanel.classList.add('is-active');
+		panels.forEach(function (panel) {
+			if (panel !== nextPanel) { panel.classList.remove('is-active'); }
+		});
+		topicChips.forEach(function (chip) {
+			var current = chip.getAttribute('data-topic') === phase;
+			chip.classList.toggle('is-current', current);
+			if (current) { chip.setAttribute('aria-current', 'step'); }
+			else { chip.removeAttribute('aria-current'); }
+		});
+	}
+
+	function reset() {
+		panels.forEach(function (panel, index) {
+			panel.classList.toggle('is-active', index === 0);
+			panel.querySelectorAll('.reveal').forEach(function (item) { item.classList.remove('is-on'); });
+		});
+		topicChips.forEach(function (chip, index) {
+			chip.classList.toggle('is-current', index === 0);
+			if (index === 0) { chip.setAttribute('aria-current', 'step'); }
+			else { chip.removeAttribute('aria-current'); }
+		});
+		stage.setAttribute('data-phase', panels[0].getAttribute('data-phase'));
+		caption.classList.remove('is-final');
+		setCaption(CAPTIONS[0]);
+	}
+
+	async function revealAll(elements, step, token) {
+		for (var index = 0; index < elements.length; index += 1) {
+			if (token !== runId) { return false; }
+			elements[index].classList.add('is-on');
+			await sleep(pace(step));
+		}
+		return token === runId;
+	}
+
+	function notifyDone() {
+		if (embedded) { window.parent.postMessage({ type: 'sb-slide-done', slide: SLIDE_NUMBER }, '*'); }
+	}
+
+	function stopSlide() {
+		stopped = true;
+		runId += 1;
+		setPaused(false);
+		reset();
+		fitToViewport(true);
+	}
+
+	async function play() {
+		var token = runId + 1;
+		runId = token;
+		stopped = false;
+		setPaused(false);
+		reset();
+		await sleep(pace(250));
+		if (token !== runId) { return; }
+
+		var sceneCaptions = [CAPTIONS[1], CAPTIONS[2]];
+		for (var index = 0; index < panels.length; index += 1) {
+			if (token !== runId) { return; }
+			var panel = panels[index];
+			activatePanel(panel);
+			setCaption(sceneCaptions[index]);
+			if (!(await revealAll(Array.prototype.slice.call(panel.querySelectorAll('.reveal')), 190, token))) { return; }
+			await sleep(pace(420));
+		}
+
+		if (token !== runId) { return; }
+		caption.classList.add('is-final');
+		setCaption(CAPTIONS[3]);
+		await sleep(pace(3000));
+		if (token !== runId) { return; }
+		stopped = true;
+		notifyDone();
+	}
+
+	function fitToViewport(force) {
+		var box = window.getComputedStyle(slide);
+		var padY = parseFloat(box.paddingTop) + parseFloat(box.paddingBottom);
+		var available = slide.clientHeight - padY;
+		if (available <= 0) { return; }
+		if (!force && fitWidth === window.innerWidth && Math.abs(available - fitHeight) < 64) { return; }
+		fitWidth = window.innerWidth;
+		fitHeight = available;
+		var activePanel = panels.find(function (panel) { return panel.classList.contains('is-active'); }) || panels[0];
+		var activeCaption = caption.textContent;
+		var activePhase = stage.getAttribute('data-phase');
+		var worst = 0;
+		slideInner.style.transform = '';
+		stage.style.visibility = 'hidden';
+		panels.forEach(function (panel) {
+			panel.classList.add('is-active');
+			worst = Math.max(worst, slideInner.scrollHeight);
+			panel.classList.remove('is-active');
+		});
+		CAPTIONS.forEach(function (text) {
+			caption.textContent = text;
+			worst = Math.max(worst, slideInner.scrollHeight);
+		});
+		caption.textContent = activeCaption;
+		activePanel.classList.add('is-active');
+		stage.setAttribute('data-phase', activePhase || '');
+		stage.style.visibility = '';
+		if (worst <= 0) { return; }
+		var scale = Math.min(1, available / worst);
+		scale = Math.round(scale * 1000) / 1000;
+		slideInner.style.transform = scale >= 1 ? '' : 'scale(' + scale + ')';
+	}
+
+	function slowAnimations() {
+		if (reduceMotion || typeof document.getAnimations !== 'function') { return; }
+		var rate = 1 / SLOW;
+		document.getAnimations().forEach(function (animation) {
+			if (animation.playbackRate !== rate) { animation.playbackRate = rate; }
+		});
+	}
+
+	startButton.addEventListener('click', play);
+	pauseButton.addEventListener('click', function () { setPaused(!paused); });
+	stopButton.addEventListener('click', stopSlide);
+	window.addEventListener('message', function (event) {
+		var data = event.data || {};
+		if (data.type === 'sb-slide-start') { play(); }
+		if (data.type === 'sb-slide-pause') { setPaused(!paused); }
+		if (data.type === 'sb-slide-stop') { stopSlide(); }
+	});
+	window.addEventListener('resize', function () { fitToViewport(false); });
+	window.addEventListener('orientationchange', function () { fitToViewport(true); });
+	document.addEventListener('animationstart', slowAnimations);
+	document.addEventListener('transitionrun', slowAnimations);
+	window.setInterval(slowAnimations, 60);
+	document.addEventListener('keydown', function (event) {
+		var key = event.key;
+		if (embedded) {
+			if (key === ' ' || key === 'Enter' || key === 'ArrowRight' || key === 'ArrowLeft' || key === 'Escape' || key.toLowerCase() === 'r') {
+				event.preventDefault();
+				window.parent.postMessage({ type: 'sb-slide-key', key: key }, '*');
+			}
+			return;
+		}
+		if (key === ' ' || key === 'Spacebar') { event.preventDefault(); setPaused(!paused); }
+		if (key === 'Enter' || key.toLowerCase() === 'r' || key === 'ArrowRight') { event.preventDefault(); play(); }
+		if (key === 'Escape') { event.preventDefault(); stopSlide(); }
+	});
+
+	fitToViewport(true);
+	window.setTimeout(function () { if (!stopped) { play(); } }, 240);
+}());
+</script>
+</body>
+</html>
