@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "skill-swap-mcp"
+version = "0.1.0"
+description = "A tiny room-scale MCP server for turning shared know-how into reusable skills."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "mcp[cli]>=2.0,<3",
+    "uvicorn[standard]>=0.34,<1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["skillswap"]
+
